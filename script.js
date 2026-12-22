@@ -1,4 +1,4 @@
-// ========== MENU MOBILE ==========
+/* ========== SHOW / HIDE MENU MOBILE ========== */
 const navMenu = document.getElementById('nav-menu'),
       navToggle = document.getElementById('nav-toggle'),
       navClose = document.getElementById('nav-close');
@@ -15,132 +15,97 @@ if (navClose) {
     });
 }
 
-document.querySelectorAll('.nav__link').forEach(n => n.addEventListener('click', () => {
+const navLinks = document.querySelectorAll('.nav__link');
+navLinks.forEach(n => n.addEventListener('click', () => {
     navMenu.classList.remove('show-menu');
 }));
 
-// ========== SCROLL REVEAL (ANIMASI MUNCUL) ==========
-const revealElements = document.querySelectorAll('.reveal');
+/* ========== SCROLL REVEAL ========== */
+function reveal() {
+    const reveals = document.querySelectorAll('.reveal');
+    for (let i = 0; i < reveals.length; i++) {
+        const windowHeight = window.innerHeight;
+        const elementTop = reveals[i].getBoundingClientRect().top;
+        const elementVisible = 100;
 
-const revealOnScroll = () => {
-    const windowHeight = window.innerHeight;
-    const elementVisible = 100;
-
-    revealElements.forEach((reveal) => {
-        const elementTop = reveal.getBoundingClientRect().top;
         if (elementTop < windowHeight - elementVisible) {
-            reveal.classList.add('active');
-        } else {
-            reveal.classList.remove('active');
+            reveals[i].classList.add('active');
         }
-    });
-};
+    }
+}
+window.addEventListener('scroll', reveal);
+reveal();
 
-window.addEventListener('scroll', revealOnScroll);
-window.addEventListener('load', revealOnScroll);
-
-// ========== ACTIVE LINK ON SCROLL ==========
+/* ========== ACTIVE LINK ON SCROLL ========== */
 const sections = document.querySelectorAll('section[id]');
-
-window.addEventListener('scroll', () => {
+function scrollActive() {
     const scrollY = window.pageYOffset;
 
     sections.forEach(current => {
-        const sectionHeight = current.offsetHeight;
-        const sectionTop = current.offsetTop - 120;
-        const sectionId = current.getAttribute('id');
-        const navLink = document.querySelector(`.nav__list a[href*="${sectionId}"]`);
+        const sectionHeight = current.offsetHeight,
+              sectionTop = current.offsetTop - 100,
+              sectionId = current.getAttribute('id');
 
-        if (navLink) {
+        const link = document.querySelector('.nav__menu a[href*=' + sectionId + ']');
+        if (link) {
             if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                navLink.classList.add('active-link');
+                link.classList.add('active-link');
             } else {
-                navLink.classList.remove('active-link');
+                link.classList.remove('active-link');
             }
         }
     });
-});
-
-// ========== TYPEWRITER EFFECT ==========
-const textElement = document.querySelector('.home__desc');
-const textContent = textElement.textContent;
-textElement.textContent = '';
-
-let i = 0;
-const typeWriter = () => {
-    if (i < textContent.length) {
-        textElement.textContent += textContent.charAt(i);
-        i++;
-        setTimeout(typeWriter, 30);
-    }
-};
-
-window.addEventListener('load', () => {
-    setTimeout(typeWriter, 1000);
-});
-
-// ========== CONTACT FORM HANDLING ==========
-const contactForm = document.getElementById('contact-form');
-const formStatus = document.getElementById('form-status');
-
-if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        formStatus.style.display = 'block';
-        formStatus.textContent = 'Message sent successfully! ✅';
-        contactForm.reset();
-        setTimeout(() => {
-            formStatus.style.display = 'none';
-        }, 3000);
-    });
 }
+window.addEventListener('scroll', scrollActive);
 
-// ========== PROJECT MODAL LOGIC ==========
+/* ========== PROJECT MODAL (POP-UP) ========== */
 const projectsData = {
-    'server': {
-        title: 'Server Maintenance & Optimization',
-        mainImg: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop',
-        desc: 'Proyek ini melibatkan perawatan rutin dan optimalisasi performa server lokal perusahaan. Kegiatan meliputi pembersihan *hardware* dari debu, penggantian *thermal paste* pada CPU, penambahan kapasitas RAM, serta konfigurasi ulang RAID untuk redundansi data. Selain itu, dilakukan pembaruan sistem operasi dan penutupan celah keamanan (patching) untuk memastikan server tetap stabil dan aman dari serangan siber.',
-        tags: ['Hardware', 'Linux Server', 'RAID Config', 'Security Patch']
+    "starlink-ap": {
+        title: "Wired AP Expansion (Starlink + TP-Link)",
+        img: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=900&auto=format&fit=crop",
+        desc: "Home Lab / Personal Infrastructure — Router Starlink utama berada di bagian depan rumah sehingga sinyal Wi-Fi melemah dan terputus saat melewati 2 tembok menuju ruang tamu dan kamar. Solusinya adalah menarik kabel LAN backbone dari router utama ke area target lalu mengonfigurasi TP-Link sebagai Access Point (topologi: Starlink Router → Kabel LAN → TP-Link AP). Hasilnya, jangkauan Wi-Fi lebih merata, koneksi lebih stabil, dan dead zone berkurang drastis.",
+        tags: ["Starlink", "TP-Link AP", "LAN Cabling", "Network Troubleshooting", "Home Lab"]
     },
-    'motion': {
-        title: '3D Motion Graphic Asset',
-        mainImg: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop',
-        desc: 'Pembuatan aset visual multimedia 3D untuk kebutuhan *company profile* klien. Proses dimulai dari pembuatan *storyboard*, pemodelan 3D (3D Modeling), pemberian tekstur dan pencahayaan (Texturing & Lighting), hingga proses *rendering* akhir. Hasil akhir dipadukan dengan video live-action untuk menciptakan efek transisi mekanik dan futuristik yang memukau audiens.',
-        tags: ['Blender', 'After Effects', '3D Modeling', 'Motion Tracking']
+    "server": {
+        title: "Server Maintenance",
+        img: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=900&auto=format&fit=crop",
+        desc: "Optimasi jaringan lokal dan perawatan rutin hardware server perusahaan untuk menjaga kestabilan operasional serta meminimalkan downtime.",
+        tags: ["Server Hardware", "LAN Optimization", "Maintenance", "Monitoring"]
     },
-    'network': {
-        title: 'Office Network Cabling',
-        mainImg: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=800&auto=format&fit=crop',
-        desc: 'Instalasi infrastruktur jaringan untuk kantor cabang baru. Pekerjaan mencakup penarikan kabel UTP Cat6 melalui jalur pipa (conduit) yang rapi, pemasangan colokan RJ45, serta *crimping* standar T568B. Setelah kabel terpasang, dilakukan konfigurasi Router Mikrotik untuk manajemen *bandwidth*, pembagian VLAN, dan pengaturan *firewall* agar jaringan lokal aman dan terdistribusi dengan baik ke setiap workstation.',
-        tags: ['Mikrotik', 'LAN/WAN', 'UTP Cat6', 'VLAN']
+    "motion": {
+        title: "3D Motion Graphic",
+        img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=900&auto=format&fit=crop",
+        desc: "Pembuatan aset visual multimedia dan animasi grafis 3D untuk kebutuhan company profile dan presentasi digital.",
+        tags: ["Motion Graphic", "3D Visual", "Multimedia", "Branding"]
     },
-    'video': {
-        title: 'Social Media Video Campaign',
-        mainImg: 'https://images.unsplash.com/photo-1626544827763-d516dce335e2?q=80&w=800&auto=format&fit=crop',
-        desc: 'Produksi video pendek (Reels/TikTok) untuk kampanye peluncuran produk terbaru. Bertanggung jawab penuh dalam proses *editing* video, *color grading*, penambahan *sound effect* (SFX), serta menyusun ritme video agar selaras dengan musik latar (BGM). Video diberi sentuhan *glitch effect* dan teks bergaya mekanik untuk menarik perhatian generasi muda.',
-        tags: ['Premiere Pro', 'Color Grading', 'Sound Design', 'Glitch Effect']
+    "video": {
+        title: "Video Editing",
+        img: "https://images.unsplash.com/photo-1626544827763-d516dce335e2?q=80&w=900&auto=format&fit=crop",
+        desc: "Produksi dan penyuntingan video pendek untuk kampanye media sosial lengkap dengan transisi dinamis dan efek visual mekanik.",
+        tags: ["Video Editing", "Color Grading", "Social Media", "Sound Design"]
     }
 };
 
-const modal = document.getElementById('project-modal');
-const modalClose = document.getElementById('modal-close');
-const modalTitle = document.getElementById('modal-title');
-const modalImg = document.getElementById('modal-img');
-const modalDesc = document.getElementById('modal-desc');
-const modalTags = document.getElementById('modal-tags');
-const workCards = document.querySelectorAll('.work__card');
+const modal = document.getElementById('project-modal'),
+      modalClose = document.getElementById('modal-close'),
+      modalTitle = document.getElementById('modal-title'),
+      modalImg = document.getElementById('modal-img'),
+      modalDesc = document.getElementById('modal-desc'),
+      modalTags = document.getElementById('modal-tags');
 
-const openModal = (projectId) => {
-    const project = projectsData[projectId];
-    
-    if (project) {
-        modalTitle.textContent = project.title;
-        modalImg.src = project.mainImg;
-        modalDesc.textContent = project.desc;
-        
+document.querySelectorAll('.work__card').forEach(card => {
+    card.addEventListener('click', () => {
+        const key = card.getAttribute('data-project');
+        const data = projectsData[key];
+        if (!data) return;
+
+        modalTitle.textContent = data.title;
+        modalImg.src = data.img;
+        modalImg.alt = data.title;
+        modalDesc.textContent = data.desc;
+
         modalTags.innerHTML = '';
-        project.tags.forEach(tag => {
+        data.tags.forEach(tag => {
             const span = document.createElement('span');
             span.classList.add('modal__tag');
             span.textContent = tag;
@@ -148,34 +113,33 @@ const openModal = (projectId) => {
         });
 
         modal.classList.add('show-modal');
-        document.body.style.overflow = 'hidden';
-    }
-};
-
-const closeModal = () => {
-    modal.classList.remove('show-modal');
-    document.body.style.overflow = 'auto';
-};
-
-workCards.forEach(card => {
-    card.addEventListener('click', () => {
-        const projectId = card.getAttribute('data-project');
-        openModal(projectId);
     });
 });
 
 if (modalClose) {
-    modalClose.addEventListener('click', closeModal);
+    modalClose.addEventListener('click', () => {
+        modal.classList.remove('show-modal');
+    });
 }
 
-modal.addEventListener('click', (e) => {
+window.addEventListener('click', (e) => {
     if (e.target === modal) {
-        closeModal();
+        modal.classList.remove('show-modal');
     }
 });
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('show-modal')) {
-        closeModal();
-    }
-});
+/* ========== CONTACT FORM (DEMO) ========== */
+const contactForm = document.getElementById('contact-form'),
+      formStatus = document.getElementById('form-status');
+
+if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formStatus.style.display = 'block';
+        formStatus.textContent = 'Pesan berhasil dikirim! Terima kasih sudah menghubungi.';
+        contactForm.reset();
+        setTimeout(() => {
+            formStatus.style.display = 'none';
+        }, 4000);
+    });
+}
